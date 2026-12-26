@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BRABU Study — Student Help Desk</title>
+  <style>
+    :root {
+      --navy: #0B2545;
+      --blue: #1D63DC;
+      --blue-dark: #154BB0;
+      --bg: #EEF3FA;
+      --card: #FFFFFF;
+      --text: #16233B;
+      --muted: #5C6B82;
+      --user-bubble: #1D63DC;
+      --border: #D7E2F1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(11, 37, 69, 0.12);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--navy), #134074);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      flex-shrink: 0;
+    }
+
+    .header-info h1 { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .header-info p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #F7FAFF;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.48;
+      word-wrap: break-word;
+    }
+
+    .msg.desk {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 11px;
+      background: #EAF2FF;
+      color: var(--blue-dark);
+      border: 1px solid #C6DBFF;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .msg-link:hover { background: #DCEAFF; }
+
+    .notice-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #FFF8E6;
+      border-left: 3px solid #D97706;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #4A3500;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border: 1px solid #C6DBFF;
+      background: #F0F6FF;
+      color: var(--navy);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:active { background: #DCEAFF; }
+
+    .related-wrap { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .related-btn {
+      border: 1px solid var(--border);
+      background: #F7FAFF;
+      color: var(--navy);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .composer input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--blue); }
+
+    .composer button {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      padding: 0 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .composer button:active { background: var(--blue-dark); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="avatar">BS</div>
+      <div class="header-info">
+        <h1>BRABU Study</h1>
+        <p>Student Help Desk • Instant Answers</p>
+      </div>
+    </header>
+
+    <main class="messages" id="messages"></main>
+
+    <div class="chips" id="quickChips">
+      <button class="chip" data-q="Latest BRABU notice">Latest Update</button>
+      <button class="chip" data-q="Free notes aur syllabus">Free Notes</button>
+      <button class="chip" data-q="49 PDF store">₹9 / ₹49 PDFs</button>
+      <button class="chip" data-q="Botany notes">Botany</button>
+      <button class="chip" data-q="Chemistry notes">Chemistry</button>
+      <button class="chip" data-q="Telegram group">Telegram</button>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <input id="userInput" type="text" placeholder="Apna doubt yahan likhein..." maxlength="300" autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const NOTICE_URL = "https://raw.githubusercontent.com/kaushalku845406-create/brabu-study-bot/main/last_notice.txt";
+    const FALLBACK_LINK = "https://t.me/brabustudy";
+    const DATA = Array.isArray(window.BRABU_DATA) ? window.BRABU_DATA : [];
+
+    const STOP_WORDS = new Set([
+      "hai", "hain", "ka", "ki", "ke", "ko", "me", "mein", "se", "par", "pe",
+      "kya", "ho", "aur", "bhai", "sir", "ji", "mujhe", "chahiye", "chahye",
+      "batao", "bata", "do", "de", "dijiye", "please", "pls", "mera", "mere",
+      "ye", "yeh", "wo", "woh", "for", "the", "is", "in", "of", "to", "a", "an", "and"
+    ]);
+
+    const SYNONYMS = {
+      nots: ["notes"],
+      note: ["notes"],
+      notis: ["notice"],
+      sylabus: ["syllabus"],
+      botny: ["botany"],
+      chem: ["chemistry"],
+      zoo: ["zoology"],
+      phy: ["physics"],
+      eng: ["english"],
+      hin: ["hindi"],
+      xam: ["exam"],
+      exm: ["exam"],
+      paise: ["price", "pdf"],
+      cost: ["price", "pdf"],
+      rate: ["price", "pdf"],
+      kharid: ["buy", "pdf"],
+      khareed: ["buy", "pdf"],
+      vvi: ["objective", "question bank"],
+      imp: ["important question"],
+      kab: ["date", "notice", "update"]
+    };
+
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("userInput");
+    let cachedNotice = null;
+    let noticeFetched = false;
+
+    function normalize(text) {
+      return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function levenshtein(a, b) {
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function isTypoMatch(a, b) {
+      if (a.length < 4 || b.length < 4) return false;
+      const dist = levenshtein(a, b);
+      const maxLen = Math.max(a.length, b.length);
+      return (maxLen <= 6 && dist <= 1) || (maxLen >= 7 && dist <= 2);
+    }
+
+    function getTokens(cleaned) {
+      const raw = cleaned.split(" ").filter(t => t && !STOP_WORDS.has(t));
+      const expanded = new Set(raw);
+      raw.forEach(t => {
+        if (SYNONYMS[t]) {
+          SYNONYMS[t].forEach(s => s.split(" ").forEach(w => expanded.add(w)));
+        }
+      });
+      return Array.from(expanded);
+    }
+
+    function findMatches(query) {
+      const cleaned = normalize(query);
+      if (!cleaned) return [];
+      const tokens = getTokens(cleaned);
+
+      const scored = DATA.map(item => {
+        let score = 0;
+        const matched = new Set();
+
+        for (const rawKw of item.keywords || []) {
+          const kw = normalize(rawKw);
+          if (!kw) continue;
+
+          if (kw.includes(" ") && cleaned.includes(kw)) {
+            score += 5;
+            matched.add(kw);
+            continue;
+          }
+
+          for (const t of tokens) {
+            if (matched.has(kw)) break;
+            if (t === kw) {
+              score += 3;
+              matched.add(kw);
+            } else if (isTypoMatch(t, kw)) {
+              score += 2;
+              matched.add(kw);
+            } else if (t.length >= 4 && kw.includes(t)) {
+              score += 1;
+              matched.add(kw);
+            }
+          }
+        }
+        return { item, score };
+      });
+
+      return scored.filter(x => x.score >= 2).sort((a, b) => b.score - a.score);
+    }
+
+    async function getLatestNotice() {
+      if (noticeFetched) return cachedNotice;
+      noticeFetched = true;
+      try {
+        const res = await fetch(NOTICE_URL, { cache: "no-store" });
+        if (!res.ok) return null;
+        const txt = (await res.text()).trim();
+        cachedNotice = txt || null;
+        return cachedNotice;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function addBubble(text, sender, options = {}) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+
+      const p = document.createElement("div");
+      p.textContent = text;
+      div.appendChild(p);
+
+      if (options.noticeText) {
+        const nb = document.createElement("div");
+        nb.className = "notice-box";
+        nb.textContent = "Latest tracked notice: " + options.noticeText;
+        div.appendChild(nb);
+      }
+
+      if (options.link) {
+        const a = document.createElement("a");
+        a.className = "msg-link";
+        a.href = options.link;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = options.linkText || "Yahan dekhein";
+        div.appendChild(a);
+      }
+
+      if (options.related && options.related.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "related-wrap";
+        options.related.forEach(r => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "related-btn";
+          b.textContent = r.title;
+          b.addEventListener("click", () => handleQuery(r.keywords[0] || r.title));
+          wrap.appendChild(b);
+        });
+        div.appendChild(wrap);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function handleQuery(rawText) {
+      const query = rawText.trim();
+      if (!query) return;
+
+      addBubble(query, "user");
+      inputEl.value = "";
+
+      const results = findMatches(query);
+      if (!results.length) {
+        addBubble(
+          "Is sawaal ka exact answer abhi mere database mein nahi hai. Aap seedha Telegram channel par pooch sakte hain ya 'Free Notes', 'PDF Store', ya 'Latest Update' search karein.",
+          "desk",
+          { link: FALLBACK_LINK, linkText: "Telegram (@brabustudy) par poochein" }
+        );
+        return;
+      }
+
+      const best = results[0].item;
+      const related = results.slice(1, 3).map(x => x.item);
+      let noticeText = null;
+      if (best.dynamicNotice) {
+        noticeText = await getLatestNotice();
+      }
+
+      addBubble(best.answer, "desk", {
+        noticeText,
+        link: best.link,
+        linkText: best.linkText,
+        related
+      });
+    }
+
+    formEl.addEventListener("submit", e => {
+      e.preventDefault();
+      handleQuery(inputEl.value);
+    });
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => handleQuery(btn.dataset.q));
+    });
+
+    addBubble(
+      "Namaste! Main BRABU Study Help Desk hoon. Neeche button dabayein ya apna sawaal likhein — jaise 'Botany notes', '49 PDF', ya 'Latest notice'.",
+      "desk"
+    );
+  </script>
+</body>
+</html>
