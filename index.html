@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content" />
   <title>BRABU Study — Student Help Desk</title>
   <style>
     :root {
@@ -13,8 +13,8 @@
       --card: #FFFFFF;
       --text: #16233B;
       --muted: #5C6B82;
-      --user-bubble: #1D63DC;
       --border: #D7E2F1;
+      --mic-active: #DC2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -41,38 +41,53 @@
     .header {
       background: linear-gradient(135deg, var(--navy), #134074);
       color: #fff;
-      padding: 13px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
     .avatar-img {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: cover;
       background: #fff;
-      border: 2px solid rgba(255,255,255,0.5);
+      border: 2px solid rgba(255,255,255,0.55);
       flex-shrink: 0;
     }
 
     .avatar-fallback {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--blue);
       display: none;
       place-items: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       border: 2px solid rgba(255,255,255,0.35);
       flex-shrink: 0;
     }
 
-    .header-info h1 { font-size: 16px; font-weight: 700; line-height: 1.2; }
-    .header-info p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .header-info { flex: 1; min-width: 0; }
+    .header-info h1 { font-size: 15.5px; font-weight: 700; line-height: 1.2; }
+    .header-info p { font-size: 11.5px; opacity: 0.85; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .lang-btn, .reset-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-btn { padding: 5px 9px; font-size: 14px; line-height: 1; }
+    .lang-btn:active, .reset-btn:active { background: rgba(255,255,255,0.28); }
 
     .messages {
       flex: 1;
@@ -85,7 +100,7 @@
     }
 
     .msg {
-      max-width: 86%;
+      max-width: 88%;
       padding: 10px 13px;
       border-radius: 14px;
       font-size: 14px;
@@ -98,66 +113,58 @@
       background: #fff;
       border: 1px solid var(--border);
       border-top-left-radius: 4px;
-      color: var(--text);
     }
 
     .msg.user {
       align-self: flex-end;
-      background: var(--user-bubble);
+      background: var(--blue);
       color: #fff;
       border-top-right-radius: 4px;
     }
 
-    .msg.loading {
-      color: var(--muted);
-      font-style: italic;
-    }
+    .msg.loading { color: var(--muted); font-style: italic; }
+        .reply-heading { font-weight: 700; color: var(--navy); margin: 6px 0 3px; }
+    .reply-bullet { margin: 2px 0; padding-left: 2px; }
+    .inline-link { color: var(--blue-dark); word-break: break-all; }
+    .inline-code { background: #EEF3FA; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 12.5px; }
 
+    .msg-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .msg-link {
       display: inline-block;
-      margin-top: 8px;
       padding: 6px 11px;
       background: #EAF2FF;
       color: var(--blue-dark);
       border: 1px solid #C6DBFF;
       border-radius: 8px;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
     }
-    .msg-link:hover { background: #DCEAFF; }
+
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: #F5F8FD;
+      color: var(--navy);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     .notice-box {
       margin-top: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       background: #FFF8E6;
       border-left: 3px solid #D97706;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #4A3500;
-    }
-
-    .fact-box {
-      margin-bottom: 7px;
-      padding: 8px 10px;
-      background: #EDF7F1;
-      border-left: 3px solid #16803C;
-      border-radius: 6px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #0F4C24;
-    }
-
-    .source-tag {
-      display: block;
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--muted);
     }
 
     .chips {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       padding: 8px 12px;
       overflow-x: auto;
       background: #fff;
@@ -178,30 +185,31 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip:active { background: #DCEAFF; }
 
-    .related-wrap { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .related-btn {
-      border: 1px solid var(--border);
-      background: #F7FAFF;
-      color: var(--navy);
-      padding: 4px 8px;
-      border-radius: 6px;
+    .voice-status {
+      display: none;
+      padding: 5px 14px;
       font-size: 12px;
-      cursor: pointer;
+      font-weight: 600;
+      color: var(--mic-active);
+      background: #FEF2F2;
+      border-top: 1px solid #FECACA;
+      flex-shrink: 0;
     }
+    .voice-status.show { display: block; }
 
     .composer {
       display: flex;
+      align-items: center;
       gap: 8px;
       padding: 10px 12px;
       background: #fff;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
-
     .composer input {
       flex: 1;
+      min-width: 0;
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 10px 14px;
@@ -210,507 +218,424 @@
     }
     .composer input:focus { border-color: var(--blue); }
 
-    .composer button {
+    .mic-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid #C6DBFF;
+      background: #EAF2FF;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: var(--mic-active);
+      border-color: var(--mic-active);
+      color: #fff;
+      animation: micPulse 1.1s infinite;
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(220,38,38,0); }
+      100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    }
+
+    .send-btn {
       background: var(--blue);
       color: #fff;
       border: none;
       border-radius: 22px;
-      padding: 0 18px;
+      padding: 0 16px;
+      height: 40px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .composer button:active { background: var(--blue-dark); }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <img
-        class="avatar-img"
-        id="brandLogo"
-        src="https://i.ibb.co/Z1TTYCjX/file-0000000008b472098264b1eb09667eb9.jpg"
-        alt="BRABU Study"
-      />
+      <img class="avatar-img" id="brandLogo" alt="BRABU Study" />
       <div class="avatar-fallback" id="brandFallback">BS</div>
       <div class="header-info">
         <h1>BRABU Study</h1>
-        <p>Student Help Desk • Live Answers</p>
+        <p>Ask by Typing or Voice</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="lang-btn" id="langToggle" title="Voice language badlein">HI</button>
+        <button type="button" class="reset-btn" id="resetBtn" title="Nayi chat shuru karein">↻</button>
       </div>
     </header>
 
     <main class="messages" id="messages"></main>
 
     <div class="chips" id="quickChips">
-      <button class="chip" data-q="Latest BRABU notice">Latest Update</button>
-      <button class="chip" data-q="Free notes aur syllabus">Free Notes</button>
-      <button class="chip" data-q="49 PDF store">₹9 / ₹49 PDFs</button>
-      <button class="chip" data-q="Botany notes">Botany</button>
-      <button class="chip" data-q="Chemistry notes">Chemistry</button>
-      <button class="chip" data-q="Telegram group">Telegram</button>
+      <button class="chip" data-q="BRABU ka latest update kya hai?">Latest Update</button>
+      <button class="chip" data-q="Free notes aur syllabus kahan milenge?">Free Notes</button>
+      <button class="chip" data-q="9 aur 49 rupaye wala PDF store batao">₹9 / ₹49 PDFs</button>
+      <button class="chip" data-q="Botany notes aur important topics">Botany</button>
+      <button class="chip" data-q="Chemistry notes aur important topics">Chemistry</button>
+      <button class="chip" data-q="Telegram channel link do">Telegram</button>
     </div>
 
+    <div class="voice-status" id="voiceStatus"></div>
+
     <form class="composer" id="chatForm">
-      <input id="userInput" type="text" placeholder="Apna doubt ya sawaal yahan likhein..." maxlength="300" autocomplete="off" />
-      <button type="submit">Send</button>
+      <button type="button" class="mic-btn" id="micBtn" aria-label="Voice typing shuru karein" title="Bol kar poochein">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+      <input id="userInput" type="text" placeholder="Type karein ya mic dabakar bolein..." maxlength="500" autocomplete="off" />
+      <button type="submit" class="send-btn" id="sendBtn">Send</button>
     </form>
   </div>
 
   <script src="data.js"></script>
     <script>
+    // ======== YAHAN APNA DEPLOY KIYA HUA /exec LINK PASTE KAREIN ========
+    const PROXY_URL = "https://script.google.com/macros/s/AKfycbz3qpXmCVi2FJLHp4rzXCn1y3StmkHtAosjXAV82G8_9EERBmoHLvxFnphK5LO6HfYiHg/exec";
+    const LOGO_URL = "https://i.ibb.co/Z1TTYCjX/file-0000000008b472098264b1eb09667eb9.jpg";
+    // ====================================================================
+
     const NOTICE_URL = "https://raw.githubusercontent.com/kaushalku845406-create/brabu-study-bot/main/last_notice.txt";
     const FALLBACK_LINK = "https://t.me/brabustudy";
     const DATA = Array.isArray(window.BRABU_DATA) ? window.BRABU_DATA : [];
 
-    // Logo fallback agar image load na ho
     const logoImg = document.getElementById("brandLogo");
     const logoFallback = document.getElementById("brandFallback");
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const voiceStatusEl = document.getElementById("voiceStatus");
+    const langToggleBtn = document.getElementById("langToggle");
+    const resetBtn = document.getElementById("resetBtn");
+
     logoImg.addEventListener("error", () => {
       logoImg.style.display = "none";
       logoFallback.style.display = "grid";
     });
+    if (LOGO_URL) logoImg.src = LOGO_URL;
 
-    const STOP_WORDS = new Set([
-      "hai", "hain", "ka", "ki", "ke", "ko", "me", "mein", "se", "par", "pe",
-      "kya", "ho", "aur", "bhai", "sir", "ji", "mujhe", "chahiye", "chahye",
-      "batao", "bata", "do", "de", "dijiye", "please", "pls", "mera", "mere",
-      "ye", "yeh", "wo", "woh", "for", "the", "is", "in", "of", "to", "a", "an",
-      "and", "who", "what", "when", "where", "why", "how", "are", "was", "were"
-    ]);
+    let chatHistory = [];
+    let isSending = false;
+    let recognition = null;
+    let isListening = false;
+    let suppressAutoSend = false;
+    let voiceLang = "hi-IN";
 
-    const SYNONYMS = {
-      nots: ["notes"],
-      note: ["notes"],
-      notis: ["notice"],
-      sylabus: ["syllabus"],
-      sylbus: ["syllabus"],
-      botny: ["botany"],
-      chem: ["chemistry"],
-      chmistry: ["chemistry"],
-      chemstry: ["chemistry"],
-      zoo: ["zoology"],
-      zology: ["zoology"],
-      phy: ["physics"],
-      eng: ["english"],
-      hin: ["hindi"],
-      xam: ["exam"],
-      exm: ["exam"],
-      telegrame: ["telegram"],
-      paisa: ["price", "pdf"],
-      paise: ["price", "pdf"],
-      cost: ["price", "pdf"],
-      rate: ["price", "pdf"],
-      kharid: ["buy", "pdf"],
-      khareed: ["buy", "pdf"],
-      vvi: ["objective", "question bank"],
-      imp: ["important question"]
-    };
+    try {
+      const savedLang = localStorage.getItem("brabu_voice_lang");
+      if (savedLang === "en-IN" || savedLang === "hi-IN") voiceLang = savedLang;
+    } catch (e) {}
 
-    const BRAND_WORDS_RE = /\b(brabu|kaushal|mjc|mic|mdc|aec|sec|vac|fyugp|cbcs|syllabus|pdf|store|notes|note|nots|notice|notis|telegram|semester|sem|49|question bank|vvi|combo|pyq|admit card|routine|spot round)\b/i;
-    const GK_INTENT_RE = /\b(prime minister|pradhan mantri|chief minister|mukhya mantri|president|rashtrapati|vice president|governor|rajyapal|capital|rajdhani|ceo|founder|invented|discovered|population|currency|formula|father of|tallest|largest|longest|smallest|deepest|distance|planet|country|continent|meaning of|who is|who was|when was|where is)\b/i;
+    function updateLangButton() {
+      langToggleBtn.textContent = voiceLang === "hi-IN" ? "HI" : "EN";
+      langToggleBtn.title = voiceLang === "hi-IN"
+        ? "Voice language: Hindi / Hinglish (tap for English)"
+        : "Voice language: English (tap for Hindi / Hinglish)";
+    }
+    updateLangButton();
 
-    const messagesEl = document.getElementById("messages");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("userInput");
-    let cachedNotice = null;
-    let noticeFetched = false;
-
-    function normalize(text) {
-      return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    function setVoiceStatus(text) {
+      voiceStatusEl.textContent = text || "";
+      voiceStatusEl.classList.toggle("show", Boolean(text));
     }
 
-    function levenshtein(a, b) {
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    langToggleBtn.addEventListener("click", () => {
+      voiceLang = voiceLang === "hi-IN" ? "en-IN" : "hi-IN";
+      try { localStorage.setItem("brabu_voice_lang", voiceLang); } catch (e) {}
+      updateLangButton();
+      setVoiceStatus("Voice language: " + (voiceLang === "hi-IN" ? "Hindi / Hinglish" : "English (India)"));
+      setTimeout(() => { if (!isListening) setVoiceStatus(""); }, 2200);
+    });
+
+    function appendRichLine(parent, line) {
+      const tokenRe = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|`[^`]+`|https?:\/\/[^\s<>()]+)/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = tokenRe.exec(line)) !== null) {
+        if (match.index > lastIdx) {
+          parent.appendChild(document.createTextNode(line.slice(lastIdx, match.index)));
         }
+        const token = match[0];
+        if (token.startsWith("[")) {
+          const lm = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+          if (lm) {
+            const a = document.createElement("a");
+            a.className = "inline-link";
+            a.href = lm[2];
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = lm[1];
+            parent.appendChild(a);
+          } else {
+            parent.appendChild(document.createTextNode(token));
+          }
+        } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+          const strong = document.createElement("strong");
+          strong.textContent = token.slice(2, -2);
+          parent.appendChild(strong);
+        } else if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+          const code = document.createElement("code");
+          code.className = "inline-code";
+          code.textContent = token.slice(1, -1);
+          parent.appendChild(code);
+        } else if (/^https?:\/\//i.test(token)) {
+          const cleaned = token.replace(/[.,;:!?)\]]+$/, "");
+          const trailing = token.slice(cleaned.length);
+          const a = document.createElement("a");
+          a.className = "inline-link";
+          a.href = cleaned;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = cleaned;
+          parent.appendChild(a);
+          if (trailing) parent.appendChild(document.createTextNode(trailing));
+        } else {
+          parent.appendChild(document.createTextNode(token));
+        }
+        lastIdx = tokenRe.lastIndex;
       }
-      return dp[a.length][b.length];
+      if (lastIdx < line.length) {
+        parent.appendChild(document.createTextNode(line.slice(lastIdx)));
+      }
     }
 
-    // Sirf lambe words (>= 7 letters) par fuzzy check, taaki "prime" aur "price" mix na hon
-    function isTypoMatch(a, b) {
-      if (a.length < 7 || b.length < 7) return false;
-      return levenshtein(a, b) <= 1;
-    }
-
-    function getTokens(cleaned) {
-      const raw = cleaned.split(" ").filter(t => t && !STOP_WORDS.has(t));
-      const expanded = new Set(raw);
-      raw.forEach(t => {
-        if (SYNONYMS[t]) {
-          SYNONYMS[t].forEach(s => s.split(" ").forEach(w => expanded.add(w)));
+    function renderFormattedText(container, text) {
+      const lines = String(text || "").split(/\r?\n/);
+      lines.forEach((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (/^#{1,4}\s+/.test(trimmed)) {
+          const h = document.createElement("div");
+          h.className = "reply-heading";
+          h.textContent = trimmed.replace(/^#{1,4}\s+/, "").replace(/\*\*/g, "");
+          container.appendChild(h);
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          const row = document.createElement("div");
+          row.className = "reply-bullet";
+          row.appendChild(document.createTextNode("• "));
+          appendRichLine(row, trimmed.replace(/^[-*]\s+/, ""));
+          container.appendChild(row);
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          const row = document.createElement("div");
+          row.className = "reply-bullet";
+          appendRichLine(row, trimmed);
+          container.appendChild(row);
+        } else {
+          appendRichLine(container, rawLine);
+          if (idx < lines.length - 1) container.appendChild(document.createElement("br"));
         }
       });
-      return Array.from(expanded);
+    }
+          let activeSpeakBtn = null;
+    let speakTimer = null;
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
 
-    function findMatches(rawQuery) {
-      const cleaned = normalize(rawQuery);
-      if (!cleaned) return [];
-
-      // Agar general knowledge question hai aur BRABU se juda word nahi hai, toh local DB skip karo
-      if (GK_INTENT_RE.test(rawQuery) && !BRAND_WORDS_RE.test(rawQuery)) {
-        return [];
+    function stopSpeech() {
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (activeSpeakBtn) {
+        activeSpeakBtn.textContent = "🔊 Sunen";
+        activeSpeakBtn = null;
       }
-
-      const rawTokens = cleaned.split(" ").filter(Boolean);
-      const tokens = getTokens(cleaned);
-
-      const scored = DATA.map(item => {
-        let score = 0;
-        const matched = new Set();
-
-        for (const rawKw of item.keywords || []) {
-          const kw = normalize(rawKw);
-          if (!kw) continue;
-
-          // Greeting sirf chhote messages ("hi", "hello bhai") par hi chale
-          if (item.id === "greeting") {
-            if (rawTokens.length <= 3 && rawTokens.includes(kw)) {
-              score += 4;
-              matched.add(kw);
-            }
-            continue;
-          }
-
-          if (kw.includes(" ") && cleaned.includes(kw)) {
-            score += 5;
-            matched.add(kw);
-            continue;
-          }
-
-          for (const t of tokens) {
-            if (matched.has(kw)) break;
-            if (t === kw) {
-              score += 3;
-              matched.add(kw);
-            } else if (isTypoMatch(t, kw)) {
-              score += 2;
-              matched.add(kw);
-            }
-          }
-        }
-        return { item, score };
-      });
-
-      return scored.filter(x => x.score >= 3).sort((a, b) => b.score - a.score);
     }
 
-    // 1. Live Date / Time
+    function cleanForSpeech(text) {
+      return String(text || "")
+        .replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/[*#`_~>]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function toggleSpeak(text, btn) {
+      if (!("speechSynthesis" in window)) {
+        btn.textContent = "Audio unavailable";
+        btn.disabled = true;
+        return;
+      }
+      if (activeSpeakBtn === btn) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      const clean = cleanForSpeech(text);
+      if (!clean) return;
+
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = voiceLang;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(voiceLang.toLowerCase()))
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(voiceLang.slice(0, 2).toLowerCase()));
+      if (matched) utter.voice = matched;
+
+      activeSpeakBtn = btn;
+      btn.textContent = "⏹ Roken";
+      utter.onend = () => { if (activeSpeakBtn === btn) stopSpeech(); };
+      utter.onerror = () => { if (activeSpeakBtn === btn) stopSpeech(); };
+      speakTimer = setTimeout(() => {
+        speakTimer = null;
+        if (activeSpeakBtn === btn) window.speechSynthesis.speak(utter);
+      }, 60);
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let finalTranscript = "";
+    let hadVoiceError = false;
+
+    micBtn.addEventListener("click", () => {
+      if (!SpeechRec) {
+        setVoiceStatus("Is browser mein voice typing supported nahi hai — Chrome mein kholein.");
+        return;
+      }
+      if (isSending) return;
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      stopSpeech();
+      finalTranscript = "";
+      hadVoiceError = false;
+      suppressAutoSend = false;
+      inputEl.value = "";
+
+      recognition = new SpeechRec();
+      recognition.lang = voiceLang;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.setAttribute("aria-label", "Recording rokein");
+        setVoiceStatus("Sun raha hoon (" + (voiceLang === "hi-IN" ? "HI" : "EN") + ")... boliye.");
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += piece + " ";
+          else interim += piece;
+        }
+        inputEl.value = (finalTranscript + interim).trim();
+      };
+
+      recognition.onerror = (event) => {
+        hadVoiceError = true;
+        suppressAutoSend = true;
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setVoiceStatus("Mic permission allow karein (browser address bar ke lock icon se).");
+        } else if (event.error === "no-speech") {
+          setVoiceStatus("Aawaz nahi mili — mic dabakar phir se bolein.");
+        } else if (event.error === "audio-capture") {
+          setVoiceStatus("Mic busy ya available nahi hai. Dusre app band karke try karein.");
+        } else {
+          setVoiceStatus("Voice error: " + event.error + ". Dubara try karein.");
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.setAttribute("aria-label", "Voice typing shuru karein");
+        if (!hadVoiceError) setVoiceStatus("");
+        const spoken = (finalTranscript || inputEl.value).trim();
+        if (spoken && !suppressAutoSend) {
+          handleQuery(spoken);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        setVoiceStatus("Mic start nahi ho paya. Page refresh karke try karein.");
+      }
+    });
+          function isSafeUrl(url) {
+      return typeof url === "string" && /^https?:\/\//i.test(url);
+    }
+
+    function isProxyConfigured() {
+      const u = String(PROXY_URL || "").trim();
+      return u.startsWith("https://script.google.com/macros/s/")
+        && u.includes("/exec")
+        && !u.includes("YAHAN_EXEC_ID_PASTE_KAREIN");
+    }
+
     function checkDateTime(raw) {
       const q = raw.toLowerCase();
       if (/(what time|time kya|samay kya|abhi kitna baja|kitna baja|current time)/.test(q)) {
-        const now = new Date();
-        return "Abhi time hai: " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+        return "Abhi time hai: " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
       }
-      if (/(aaj kya date|aaj ki date|aaj ka date|today'?s date|what is the date|what day is today|aaj kaun sa din|aaj konsa din)/.test(q)) {
-        const now = new Date();
-        return "Aaj ki date hai: " + now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      if (/(aaj kya date|aaj ki date|today'?s date|what is the date|aaj kaun sa din|aaj konsa din)/.test(q)) {
+        return "Aaj ki date hai: " + new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       }
       return null;
     }
 
-    // 2. Safe Math Calculator (zero eval)
-    function evaluateSafeMath(expr) {
-      let i = 0;
-      const s = expr.replace(/\s+/g, "");
-
-      function parseExpression() {
-        let val = parseTerm();
-        while (i < s.length && (s[i] === "+" || s[i] === "-")) {
-          const op = s[i++];
-          const rhs = parseTerm();
-          val = op === "+" ? val + rhs : val - rhs;
-        }
-        return val;
-      }
-
-      function parseTerm() {
-        let val = parseFactor();
-        while (i < s.length && (s[i] === "*" || s[i] === "/")) {
-          const op = s[i++];
-          const rhs = parseFactor();
-          if (op === "/" && rhs === 0) throw new Error("div0");
-          val = op === "*" ? val * rhs : val / rhs;
-        }
-        return val;
-      }
-
-      function parseFactor() {
-        if (s[i] === "+") { i++; return parseFactor(); }
-        if (s[i] === "-") { i++; return -parseFactor(); }
-        if (s[i] === "(") {
-          i++;
-          const val = parseExpression();
-          if (s[i] !== ")") throw new Error("paren");
-          i++;
-          return val;
-        }
-        const start = i;
-        while (i < s.length && /[0-9.]/.test(s[i])) i++;
-        if (start === i) throw new Error("num");
-        const num = Number(s.slice(start, i));
-        if (!Number.isFinite(num)) throw new Error("nan");
-        return num;
-      }
-
-      const result = parseExpression();
-      if (i !== s.length || !Number.isFinite(result)) throw new Error("syntax");
-      return Number(result.toFixed(6));
-    }
-
-    function checkMath(raw) {
-      let q = raw.toLowerCase().trim()
-        .replace(/^(calculate|solve|what is|kitna hoga|value of)\s+/i, "")
-        .replace(/[=?]+$/g, "")
-        .replace(/×/g, "*")
-        .replace(/÷/g, "/")
-        .replace(/(\d)\s*x\s*(\d)/g, "$1*$2")
-        .trim();
-
-      if (/^\d+(?:\.\d+)?\s*%\s*of\s*\d+(?:\.\d+)?$/.test(q)) {
-        const m = q.match(/^(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)$/);
-        const val = (Number(m[1]) / 100) * Number(m[2]);
-        return `${m[1]}% of ${m[2]} = ${Number(val.toFixed(6))}`;
-      }
-
-      if (/^\d{1,2}-\d{1,2}-\d{2,4}$/.test(q)) return null;
-
-      if (/^[0-9+\-*/().\s]+$/.test(q) && /[+\-*/]/.test(q) && /\d/.test(q)) {
-        try {
-          const ans = evaluateSafeMath(q);
-          return `${q} = ${ans}`;
-        } catch (e) {
-          return null;
-        }
-      }
-      return null;
-    }
-
-    // 3. Query cleaner for Hinglish + English internet search
-    function cleanForSearch(raw) {
-      let q = raw.toLowerCase()
-        .replace(/[?!.,]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      q = q
-        .replace(/\bpradhan\s*mantri\b/g, "prime minister")
-        .replace(/\bmukhya\s*mantri\b/g, "chief minister")
-        .replace(/\bup\s*pradhan\s*mantri\b/g, "deputy prime minister")
-        .replace(/\bup\s*rashtrapati\b/g, "vice president")
-        .replace(/\brashtrapati\b/g, "president")
-        .replace(/\brajyapal\b/g, "governor")
-        .replace(/\bbharat\b/g, "india")
-        .replace(/\bhindustan\b/g, "india")
-        .replace(/\brajdhani\b/g, "capital")
-        .replace(/\bpm\b(?=\s+of\b|\s+india\b)/g, "prime minister")
-        .replace(/\bcm\b(?=\s+of\b|\s+[a-z]+\b)/g, "chief minister");
-
-      q = q
-        .replace(/^(can you tell me|tell me about|tell me|please tell me|do you know|explain|define|what is the|what are the|what is a|what is an|what is|what are|who is the|who is|who was the|who was|where is the|where is|give me|mujhe batao|bataiye|batao)\s+/i, "")
-        .replace(/\s+(kaun hai|kaun the|kon hai|kya hai|kya hota hai|kya hoti hai|kahan hai|kab hua|kab hai|ke bare me|ke baare me|ke bare mein|ke baare mein|batao|bataiye|please|pls|bhai|sir|ji)$/i, "")
-        .trim();
-
-      q = q.replace(/^([a-z\s]+?)\s+(?:ka|ki|ke)\s+(prime minister|chief minister|president|vice president|governor|capital|ceo|founder|population|currency)$/i, "$2 of $1");
-
-      return q.trim() || raw.trim();
-    }
-          async function fetchWithTimeout(url, ms = 7500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (e) {
-        return null;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function pickActiveClaimId(claimsArray) {
-      if (!Array.isArray(claimsArray) || !claimsArray.length) return null;
-
-      const active = claimsArray.filter(c => {
-        const hasEnd = c.qualifiers && Array.isArray(c.qualifiers.P582) && c.qualifiers.P582.length > 0;
-        const id = c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value && c.mainsnak.datavalue.value.id;
-        return !hasEnd && Boolean(id);
-      });
-
-      if (!active.length) return null;
-
-      const preferred = active.find(c => c.rank === "preferred");
-      if (preferred) return preferred.mainsnak.datavalue.value.id;
-
-      active.sort((a, b) => {
-        const ta = a.qualifiers?.P580?.[0]?.datavalue?.value?.time || "";
-        const tb = b.qualifiers?.P580?.[0]?.datavalue?.value?.time || "";
-        return tb.localeCompare(ta);
-      });
-
-      return active[0].mainsnak.datavalue.value.id;
-    }
-
-    async function fetchWikidataFact(cleanQuery) {
-      let searchTarget = cleanQuery;
-      let prop = null;
-      let labelPrefix = "";
-
-      if (/\b(prime minister|chief minister|president|vice president|governor|chancellor|speaker)\b/i.test(cleanQuery)) {
-        prop = "P1308";
-        labelPrefix = "Current";
-      } else if (/^capital\s+of\s+(.+)$/i.test(cleanQuery)) {
-        searchTarget = cleanQuery.match(/^capital\s+of\s+(.+)$/i)[1];
-        prop = "P36";
-        labelPrefix = "Capital";
-      } else if (/^ceo\s+of\s+(.+)$/i.test(cleanQuery)) {
-        searchTarget = cleanQuery.match(/^ceo\s+of\s+(.+)$/i)[1];
-        prop = "P169";
-        labelPrefix = "Current CEO";
-      } else if (/^(?:founder|founded by)\s+of\s+(.+)$/i.test(cleanQuery) || /^who founded\s+(.+)$/i.test(cleanQuery)) {
-        const m = cleanQuery.match(/(?:of|founded)\s+(.+)$/i);
-        if (m) searchTarget = m[1];
-        prop = "P112";
-        labelPrefix = "Founder";
-      } else {
-        return null;
-      }
-
-      const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(searchTarget)}&language=en&limit=3&format=json&origin=*`;
-      const sData = await fetchWithTimeout(searchUrl);
-      if (!sData || !Array.isArray(sData.search) || !sData.search.length) return null;
-
-      const ids = sData.search.map(item => item.id).join("|");
-      const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids}&props=claims|labels&languages=en&format=json&origin=*`;
-      const eData = await fetchWithTimeout(entUrl);
-      if (!eData || !eData.entities) return null;
-
-      for (const item of sData.search) {
-        const entity = eData.entities[item.id];
-        const claims = entity && entity.claims && entity.claims[prop];
-        if (!claims) continue;
-
-        let targetId = null;
-        if (prop === "P112") {
-          targetId = claims[0]?.mainsnak?.datavalue?.value?.id || null;
-        } else {
-          targetId = pickActiveClaimId(claims);
-        }
-        if (!targetId) continue;
-
-        const targetUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${targetId}&props=labels&languages=en&format=json&origin=*`;
-        const tData = await fetchWithTimeout(targetUrl);
-        const answerName = tData?.entities?.[targetId]?.labels?.en?.value;
-        if (!answerName) continue;
-
-        const entityLabel = entity?.labels?.en?.value || searchTarget;
-        const text = labelPrefix === "Current"
-          ? `${entityLabel}: ${answerName}`
-          : `${labelPrefix} (${entityLabel}): ${answerName}`;
-
-        return {
-          text,
-          url: `https://www.wikidata.org/wiki/${item.id}`
-        };
-      }
-      return null;
-    }
-
-    async function fetchWikipediaSummary(query, lang = "en") {
-      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=3`;
-      const sData = await fetchWithTimeout(searchUrl);
-      const hits = sData?.query?.search;
-      if (!Array.isArray(hits) || !hits.length) return null;
-
-      const title = hits[0].title;
-      const summaryUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`;
-      const sumData = await fetchWithTimeout(summaryUrl);
-
-      if (sumData && sumData.extract) {
-        const pageUrl = sumData?.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
-        return {
-          title: sumData.title || title,
-          extract: sumData.extract.length > 480 ? sumData.extract.slice(0, 477).trim() + "..." : sumData.extract,
-          url: pageUrl,
-          source: lang === "hi" ? "Hindi Wikipedia" : "Wikipedia"
-        };
-      }
-
-      const fallbackUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=3&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`;
-      const fbData = await fetchWithTimeout(fallbackUrl);
-      const pages = fbData?.query?.pages;
-      if (!pages) return null;
-      const firstPage = Object.values(pages)[0];
-      if (!firstPage || !firstPage.extract) return null;
-
-      return {
-        title: firstPage.title || title,
-        extract: firstPage.extract,
-        url: firstPage.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
-        source: lang === "hi" ? "Hindi Wikipedia" : "Wikipedia"
-      };
-    }
-
-    async function searchInternet(rawQuery) {
-      const cleaned = cleanForSearch(rawQuery);
-      const [wikiFactRes, enWikiRes] = await Promise.allSettled([
-        fetchWikidataFact(cleaned),
-        fetchWikipediaSummary(cleaned, "en")
-      ]);
-
-      const fact = wikiFactRes.status === "fulfilled" ? wikiFactRes.value : null;
-      let wiki = enWikiRes.status === "fulfilled" ? enWikiRes.value : null;
-
-      if (!wiki && !fact) {
-        wiki = await fetchWikipediaSummary(rawQuery, "hi");
-      }
-
-      if (!fact && !wiki) return null;
-      return { fact, wiki };
-    }
-
-    async function getLatestNotice() {
-      if (noticeFetched) return cachedNotice;
-      noticeFetched = true;
+    async function fetchNoticeFallback() {
       try {
         const res = await fetch(NOTICE_URL, { cache: "no-store" });
-        if (!res.ok) return null;
-        const txt = (await res.text()).trim();
-        cachedNotice = txt || null;
-        return cachedNotice;
+        return res.ok ? (await res.text()).trim().slice(0, 350) : "";
       } catch (e) {
-        return null;
+        return "";
       }
     }
 
-    function isSafeUrl(url) {
-      return typeof url === "string" && /^https?:\/\//i.test(url);
+    function findBrabuFallback(raw) {
+      const q = raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (!q) return null;
+      const words = q.split(" ");
+      let bestItem = null;
+      let bestScore = 0;
+
+      for (const item of DATA) {
+        let score = 0;
+        for (const rawKw of item.keywords || []) {
+          const kw = String(rawKw).toLowerCase().trim();
+          if (!kw) continue;
+          if (item.id === "greeting") {
+            if (words.length <= 3 && words.includes(kw)) score += 3;
+            continue;
+          }
+          if (kw.includes(" ") && q.includes(kw)) score += 5;
+          else if (kw.length >= 3 && words.includes(kw)) score += 3;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = item;
+        }
+      }
+      return bestScore >= 3 ? bestItem : null;
     }
 
     function addBubble(text, sender, options = {}) {
       const div = document.createElement("div");
-      div.className = `msg ${sender}` + (options.loading ? " loading" : "");
+      div.className = "msg " + sender + (options.loading ? " loading" : "");
 
-      if (options.factText) {
-        const fb = document.createElement("div");
-        fb.className = "fact-box";
-        fb.textContent = options.factText;
-        div.appendChild(fb);
-      }
-
-      if (text) {
-        const p = document.createElement("div");
-        p.textContent = text;
-        div.appendChild(p);
-      }
+      const body = document.createElement("div");
+      if (sender === "desk" && !options.loading) renderFormattedText(body, text);
+      else body.textContent = text;
+      div.appendChild(body);
 
       if (options.noticeText) {
         const nb = document.createElement("div");
@@ -719,35 +644,27 @@
         div.appendChild(nb);
       }
 
-      if (options.sourceLabel) {
-        const st = document.createElement("span");
-        st.className = "source-tag";
-        st.textContent = options.sourceLabel;
-        div.appendChild(st);
-      }
-
-      if (isSafeUrl(options.link)) {
-        const a = document.createElement("a");
-        a.className = "msg-link";
-        a.href = options.link;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = options.linkText || "Yahan dekhein";
-        div.appendChild(a);
-      }
-
-      if (options.related && options.related.length) {
-        const wrap = document.createElement("div");
-        wrap.className = "related-wrap";
-        options.related.forEach(r => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "related-btn";
-          b.textContent = r.title;
-          b.addEventListener("click", () => handleQuery(r.keywords[0] || r.title));
-          wrap.appendChild(b);
-        });
-        div.appendChild(wrap);
+      if (sender === "desk" && !options.loading && (isSafeUrl(options.link) || text)) {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        if (text) {
+          const spk = document.createElement("button");
+          spk.type = "button";
+          spk.className = "speak-btn";
+          spk.textContent = "🔊 Sunen";
+          spk.addEventListener("click", () => toggleSpeak(text, spk));
+          actions.appendChild(spk);
+        }
+        if (isSafeUrl(options.link)) {
+          const a = document.createElement("a");
+          a.className = "msg-link";
+          a.href = options.link;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = options.linkText || "Yahan dekhein";
+          actions.appendChild(a);
+        }
+        div.appendChild(actions);
       }
 
       messagesEl.appendChild(div);
@@ -755,84 +672,103 @@
       return div;
     }
 
-    async function handleQuery(rawText) {
-      const query = rawText.trim();
-      if (!query) return;
+    async function askProxy(message) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
+      try {
+        const res = await fetch(PROXY_URL.trim(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ message: message, history: chatHistory.slice(-6) }),
+          signal: controller.signal
+        });
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(rawText) || res.status === 401 || res.status === 403) {
+            return { error: "Apps Script permission error: Deploy settings mein 'Who has access' ko 'Anyone' karein." };
+          }
+          return { error: "Backend se invalid response mila (" + res.status + "). Deploy URL ek baar check karein." };
+        }
+        if (!res.ok && !data.error) return { error: "Server error (" + res.status + "). Thodi der mein try karein." };
+        return data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
+    async function handleQuery(rawText) {
+      const query = String(rawText || "").trim();
+      if (!query || isSending) return;
+      if (isListening && recognition) { suppressAutoSend = true; recognition.stop(); }
+      stopSpeech();
       addBubble(query, "user");
       inputEl.value = "";
 
       const dtAns = checkDateTime(query);
-      if (dtAns) {
-        addBubble(dtAns, "desk");
-        return;
-      }
+      if (dtAns) { addBubble(dtAns, "desk"); return; }
 
-      const mathAns = checkMath(query);
-      if (mathAns) {
-        addBubble(mathAns, "desk", { sourceLabel: "Instant Calculator" });
-        return;
-      }
-
-      const results = findMatches(query);
-      if (results.length) {
-        const best = results[0].item;
-        const related = results.slice(1, 3).map(x => x.item);
-        let noticeText = null;
-        if (best.dynamicNotice) {
-          noticeText = await getLatestNotice();
-        }
-        addBubble(best.answer, "desk", {
-          noticeText,
-          link: best.link,
-          linkText: best.linkText,
-          related
-        });
-        return;
-      }
-
-      const loadingBubble = addBubble("Internet se sahi jaankari check kar raha hoon...", "desk", { loading: true });
-      const webAns = await searchInternet(query);
-      loadingBubble.remove();
-
-      if (webAns) {
-        const sourceNames = [];
-        if (webAns.fact) sourceNames.push("Wikidata");
-        if (webAns.wiki) sourceNames.push(webAns.wiki.source);
-
+      if (!isProxyConfigured()) {
+        const fb = findBrabuFallback(query);
+        const noticeText = (fb && fb.dynamicNotice) ? await fetchNoticeFallback() : "";
         addBubble(
-          webAns.wiki ? webAns.wiki.extract : "Live fact upar diya gaya hai.",
+          fb ? fb.answer : "Abhi PROXY_URL set nahi hai. Box 3 mein apna Google Apps Script /exec URL paste karke Commit karein.",
           "desk",
-          {
-            factText: webAns.fact ? webAns.fact.text : "",
-            sourceLabel: "Source: " + sourceNames.join(" + "),
-            link: webAns.wiki ? webAns.wiki.url : webAns.fact.url,
-            linkText: "Poori jaankari padhein"
-          }
+          { noticeText, link: fb ? fb.link : FALLBACK_LINK, linkText: fb ? fb.linkText : "Telegram (@brabustudy)" }
         );
         return;
       }
 
+      isSending = true;
+      sendBtn.disabled = true;
+      const loadingBubble = addBubble("Soch raha hoon...", "desk", { loading: true });
+
+      try {
+        const data = await askProxy(query);
+        loadingBubble.remove();
+        if (data && data.reply) {
+          chatHistory.push({ role: "user", text: query }, { role: "model", text: data.reply });
+          if (chatHistory.length > 6) chatHistory = chatHistory.slice(-6);
+          const isNoticeQuery = /(notice|update|exam date|admit card|routine|spot round)/i.test(query);
+          addBubble(data.reply, "desk", { noticeText: (isNoticeQuery && data.notice) ? data.notice : "" });
+        } else {
+          const fb = findBrabuFallback(query);
+          const noticeText = (fb && fb.dynamicNotice) ? await fetchNoticeFallback() : "";
+          addBubble(
+            fb ? fb.answer : ((data && data.error) ? data.error : "Abhi jawab nahi mil paya. Thodi der mein try karein."),
+            "desk",
+            { noticeText, link: fb ? fb.link : FALLBACK_LINK, linkText: fb ? fb.linkText : "Telegram (@brabustudy)" }
+          );
+        }
+      } catch (e) {
+        loadingBubble.remove();
+        const fb = findBrabuFallback(query);
+        const noticeText = (fb && fb.dynamicNotice) ? await fetchNoticeFallback() : "";
+        addBubble(
+          fb ? fb.answer : "Network ya server timeout ho gaya. Internet check karke dubara try karein.",
+          "desk",
+          { noticeText, link: fb ? fb.link : FALLBACK_LINK, linkText: fb ? fb.linkText : "Telegram (@brabustudy)" }
+        );
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    function showWelcome() {
       addBubble(
-        "Is sawaal ka exact answer abhi internet ya mere database mein nahi mila. Thoda simple words mein pooch kar dekhein (jaise 'Photosynthesis' ya 'Prime Minister of India'), ya Telegram par poochein.",
-        "desk",
-        { link: FALLBACK_LINK, linkText: "Telegram (@brabustudy) par poochein" }
+        "Namaste! Main BRABU Study Assistant hoon. Aap type karke ya Mic button dabakar bol kar kuch bhi pooch sakte hain — padhai ke doubts, GK, coding, free notes, ₹9/₹49 PDFs ya BRABU updates.",
+        "desk"
       );
     }
 
-    formEl.addEventListener("submit", e => {
-      e.preventDefault();
-      handleQuery(inputEl.value);
-    });
-
-    document.querySelectorAll(".chip").forEach(btn => {
-      btn.addEventListener("click", () => handleQuery(btn.dataset.q));
-    });
-
-    addBubble(
-      "Namaste! Main BRABU Study Help Desk hoon. Free notes, ₹9/₹49 PDFs, latest BRABU update ya koi bhi general knowledge / science sawaal pooch sakte hain — jaise 'Who is the Prime Minister of India' ya 'Photosynthesis kya hai'.",
-      "desk"
-    );
+    formEl.addEventListener("submit", (e) => { e.preventDefault(); handleQuery(inputEl.value); });
+    document.querySelectorAll(".chip").forEach((btn) => { btn.addEventListener("click", () => handleQuery(btn.dataset.q)); });
+    resetBtn.addEventListener("click", () => { stopSpeech(); chatHistory = []; messagesEl.textContent = ""; showWelcome(); });
+    window.addEventListener("pagehide", stopSpeech);
+    showWelcome();
   </script>
 </body>
 </html>
